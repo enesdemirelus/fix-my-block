@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Fix My Block",
+    "slug": "fix-my-block",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.hackathon.fixmyblock",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "We use your location to place your report on the map.",
+        "NSCameraUsageDescription": "Take a photo of the problem.",
+        "NSPhotoLibraryUsageDescription": "Choose a photo of the problem."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "We use your location to place your report on the map."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Take a photo of the problem.",
+          "photosPermission": "Choose a photo of the problem."
+        }
+      ],
+      "expo-font",
+      "expo-splash-screen"
+    ],
+    "scheme": "fixmyblock",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

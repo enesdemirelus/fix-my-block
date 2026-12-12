@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.local
+backend/data/db.json
+backend/uploads/*
+!backend/uploads/seed/
+.expo/
+app/ios/
+app/android/
+*.log
+.DS_Store
+backend/data/contacts.json
