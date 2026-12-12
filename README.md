@@ -10,6 +10,39 @@ Built for the Claude Community x Tavily hackathon in Chicago (track: *City Hall 
 
 ---
 
+## 🤖 How we use Claude and Tavily
+
+Claude and Tavily do three jobs. Each one is a real step in the app.
+
+### 1. Claude: "Is this the same problem?" (stops duplicate reports)
+
+When someone sends a report with a photo, the backend first finds existing reports **within 150 m** with the same or a related category. It then sends **both photos to Claude Sonnet 5.5 (vision)** and asks: *is this the same physical problem at the same spot, maybe from a different angle or time of day?*
+
+Claude answers in structured JSON: `same_issue`, `confidence` and a short `reason`, for example *"same pothole, same crosswalk stripe"*. If it's a match (confidence 0.6 or higher), the app shows both photos and asks **"Is this the same problem?"** One tap adds your vote to the existing report instead of making a duplicate.
+
+### 2. Claude: "Is this an emergency?" (sends people to 911)
+
+At the same time, **Claude Haiku 5.5** looks at the photo *and* the words and decides if someone may be in danger right now: fire, a downed power line, gas, a crash, flooding with people trapped, an assault or a medical emergency. It returns `is_emergency` plus a one-sentence reason in plain language, which is shown on a full red **Call 911 now** screen.
+
+A built-in list of danger words (assault, weapon, not breathing, self-harm…) backs Claude up. If the words say a person is in danger, the red screen always appears, even if the AI is down. Emergency reports are never posted on the map.
+
+### 3. Tavily + Claude: "Who at the city is in charge?" (gets the report to a real person)
+
+When a report reaches **15 up votes**:
+
+1. **Tavily searches the web** (advanced depth, official `chicago.gov` pages preferred) for who currently leads the office that fixes this kind of problem, plus their public contact email.
+2. **Claude Sonnet 5.5 reads only those search results** and picks one person: name, role, department, email and the source page. It is told to prefer the newest information, because old pages often list past commissioners.
+3. **We double-check Claude's answer.** The name and email must literally appear in Tavily's results, or they are thrown out. Nothing is guessed. If no personal email is found, a second, focused Tavily search looks for one.
+4. The backend writes an email with the report details, vote count, photo link and location, and the report page shows a **Sent to the city** card. *(Demo: the email is shown, never actually sent.)*
+
+For example, a trash report finds **Cole Stallard, Commissioner of Streets and Sanitation**, and a pothole report finds **William Cheaks, Commissioner of the Chicago Department of Transportation**. Each comes with the chicago.gov page it was found on. Results are cached per problem type, so later reports are instant.
+
+### Built to never get in the way
+
+- Every AI call has a timeout. If it's slow or fails, the report is saved anyway.
+- The API keys live only on the server and are never sent to the phone.
+- Structured outputs (JSON schemas via the Anthropic SDK) mean the app never has to parse free text.
+
 ## What it does
 
 **📸 Report a problem in three steps.** Take a photo (or skip it and describe the problem), confirm where it is on the map, and pick what kind of problem it is. That's it.
@@ -23,16 +56,6 @@ Built for the Claude Community x Tavily hackathon in Chicago (track: *City Hall 
 Pins on the map change color and icon as the city works on them. Only city staff can move a report forward.
 
 **📨 Popular problems reach the right person.** When a report gets **15 up votes**, the app searches the web for the city official in charge of that kind of problem (for example, the Streets & Sanitation commissioner for trash) and prepares an email to them. The report page shows who it went to, their role, the email itself and where their name was found.
-
-## Where AI helps
-
-| | What happens | Powered by |
-|---|---|---|
-| 🔁 **Same problem?** | Before saving, the app compares your photo with nearby reports. If it's the same pothole someone already reported, it offers "Yes, add my vote" instead of making a duplicate. | Claude |
-| 🚨 **Is this an emergency?** | If the photo or words look dangerous (fire, downed power line, gas, someone hurt or attacked), a full red screen says **Call 911 now**. | Claude + a built-in safety word list |
-| 🔎 **Who's in charge?** | Finds the current official responsible for the problem, using only names and emails found on public pages (official chicago.gov pages first). | Tavily + Claude |
-
-If the AI is slow or unavailable, reporting still works; nothing waits on it.
 
 ## Safety and privacy, built in
 
