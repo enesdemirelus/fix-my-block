@@ -37,7 +37,7 @@ function FloatingBack() {
   return (
     <View style={[styles.backWrap, { top: insets.top + spacing.sm }]}>
       <View style={styles.backPill}>
-        <BackButton onPress={goBack} />
+        <BackButton onPress={goBack} compact />
       </View>
     </View>
   );
@@ -181,8 +181,8 @@ const styles = StyleSheet.create({
   backPill: {
     backgroundColor: colors.canvas,
     borderRadius: radius.pill,
-    paddingLeft: spacing.xxs,
-    paddingRight: spacing.xs,
+    paddingLeft: spacing.xs,
+    paddingRight: spacing.md,
     ...elevation.raised,
   },
   plainTop: { paddingHorizontal: spacing.md },

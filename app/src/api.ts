@@ -13,8 +13,16 @@ import type {
   VoteDirection,
 } from './types';
 
-/** Simulator: localhost works. Physical device: set EXPO_PUBLIC_API_URL=http://<your-LAN-IP>:4000 */
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+/**
+ * Simulator: localhost works. Physical device: set EXPO_PUBLIC_API_URL=http://<your-LAN-IP>:4000
+ * Hosted web build (served by the backend itself): same origin.
+ */
+function defaultApiUrl(): string {
+  const loc = typeof window !== 'undefined' ? window.location : undefined;
+  if (loc && loc.hostname && loc.hostname !== 'localhost' && loc.hostname !== '127.0.0.1') return loc.origin;
+  return 'http://localhost:4000';
+}
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || defaultApiUrl()).replace(/\/$/, '');
 
 /** Error with a plain-language message safe to show to the user. */
 export class ApiError extends Error {

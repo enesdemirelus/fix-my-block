@@ -119,3 +119,19 @@ Start from a fresh seed (`npm run seed`, then restart the backend) and set the s
 - Maps are limited to Chicago: the city boundary is drawn, everything outside is dimmed, and you can't pan or zoom out of the city (`app/src/components/ChicagoMap.tsx`, boundary from OpenStreetMap, ODbL).
 - Photo credits: `backend/uploads/seed/CREDITS.md` lists the Wikimedia Commons photos (public domain, CC0, CC BY and CC BY-SA).
 - Privacy: uploaded photos have EXIF/GPS data removed. Nothing is logged about guests.
+
+## Deploy (Railway)
+
+Live demo: https://fix-my-block-production.up.railway.app
+
+One service runs everything: the `Dockerfile` builds the Expo web app, and the backend serves both the API and the web build on one URL (the web app calls its own origin).
+
+```bash
+railway init --name fix-my-block
+railway add --service fix-my-block
+railway variables --service fix-my-block --set "ANTHROPIC_API_KEY=..." --set "TAVILY_API_KEY=..."
+railway up --service fix-my-block
+railway domain --service fix-my-block
+```
+
+Notes: data lives in the container (`backend/data`, `backend/uploads`) and resets to the seed data on every redeploy. AI checks are limited to `CHECK_LIMIT_PER_HOUR` (default 30) per visitor IP, counted in memory only.

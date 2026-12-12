@@ -33,7 +33,10 @@ const TAVILY_URL = 'https://api.tavily.com/search';
 const CONTACTS_FILE = path.join(DATA_DIR, 'contacts.json');
 const CACHE_MS = 7 * 24 * 60 * 60 * 1000; // a week
 const RETRY_FAILED_MS = 2 * 60 * 1000;
-const PUBLIC_URL = (process.env.PUBLIC_URL ?? `http://localhost:${process.env.PORT ?? 4000}`).replace(/\/$/, '');
+const PUBLIC_URL = (
+  process.env.PUBLIC_URL ??
+  (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : `http://localhost:${process.env.PORT ?? 4000}`)
+).replace(/\/$/, '');
 
 /** Which part of the City usually handles each problem type (a hint for search, not the answer). */
 const DEPARTMENT_HINTS: Record<Category, { dept: string; work: string }> = {

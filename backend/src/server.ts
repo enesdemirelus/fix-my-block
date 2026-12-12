@@ -1,5 +1,8 @@
 import 'dotenv/config';
 import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
@@ -26,6 +29,7 @@ getAiClient(); // logs once at startup if the key is missing
 // ---- app ----
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1); // behind Railway's proxy: req.ip is the visitor's IP
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 app.use('/uploads', express.static(UPLOADS_DIR, { index: false, dotfiles: 'deny', fallthrough: false }));
@@ -130,8 +134,23 @@ app.get('/reports/:id', (req, res) => {
   res.json(body);
 });
 
+/** Max AI checks per IP per hour. In memory only; nothing is written to disk. */
+const CHECK_LIMIT = Number(process.env.CHECK_LIMIT_PER_HOUR ?? 30);
+const checkHits = new Map<string, { n: number; reset: number }>();
+function rateLimitCheck(req: Request) {
+  const key = req.ip ?? 'unknown';
+  const now = Date.now();
+  const hit = checkHits.get(key);
+  if (!hit || hit.reset < now) {
+    checkHits.set(key, { n: 1, reset: now + 3_600_000 });
+    return;
+  }
+  if (++hit.n > CHECK_LIMIT) throw new HttpError(429, 'Too many reports in a short time. Please try again later.');
+}
+
 app.post('/reports/check', async (req, res) => {
   requireResident(req);
+  rateLimitCheck(req);
   const input = parse(CheckSchema, req.body);
   if (!input.photoBase64 && !input.description) throw new HttpError(400, NO_PHOTO_NEEDS_WORDS);
   const photo = input.photoBase64 ? photoOrThrow(input.photoBase64) : null;
@@ -277,6 +296,18 @@ app.patch('/reports/:id/milestone', (req, res) => {
   const body: ReportResponse = { report: toPublic(r, user.id) };
   res.json(body);
 });
+
+// Hosted mode: serve the Expo web build (app/dist) from this same server, so the
+// site and the API share one URL. Any non-API GET falls back to index.html (SPA).
+const WEB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'app', 'dist');
+if (existsSync(path.join(WEB_DIR, 'index.html'))) {
+  app.use(express.static(WEB_DIR, { index: 'index.html', dotfiles: 'deny' }));
+  app.get('/{*splat}', (req, res, next) => {
+    if (!req.accepts('html')) return next();
+    res.sendFile(path.join(WEB_DIR, 'index.html'));
+  });
+  console.log('Serving the web app from app/dist');
+}
 
 app.use((_req, _res) => {
   throw new HttpError(404, "We couldn't find that page.");

@@ -90,14 +90,15 @@ export function Screen({
   );
 }
 
-export function BackButton({ label = 'Back', onPress }: { label?: string; onPress: () => void }) {
+/** compact: no minimum width or right padding, for use inside a pill/box. */
+export function BackButton({ label = 'Back', onPress, compact }: { label?: string; onPress: () => void; compact?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       hitSlop={8}
-      style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [styles.back, compact && styles.backCompact, pressed && { opacity: 0.6 }]}
     >
       <MaterialCommunityIcons name="chevron-left" size={30} color={colors.ink} />
       <T variant="bodyStrong">{label}</T>
@@ -164,6 +165,7 @@ const styles = StyleSheet.create({
   headPad: { paddingHorizontal: spacing.lg, gap: spacing.lg },
   topBar: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginLeft: -spacing.xs },
   topBtn: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingLeft: spacing.sm },
+  backCompact: { minWidth: 0, paddingRight: 0 },
   back: { minHeight: MIN_TOUCH, minWidth: 96, flexDirection: 'row', alignItems: 'center', paddingRight: spacing.sm },
   titleBlock: { gap: spacing.xs, paddingTop: spacing.xs },
   titleBlockNoBar: { paddingTop: spacing.xl },
