@@ -8,7 +8,7 @@ import { allReports, flushNow, getReport, getUser, GUEST, loadDb, putReport, rep
 import { decodePhoto, PhotoError, photoUrlForToken, savePhoto, UPLOADS_DIR } from './photos.js';
 import { buildSeedReports } from './seed.js';
 import { findDuplicate } from './ai/duplicate.js';
-import { checkEmergency } from './ai/emergency.js';
+import { checkEmergency, personInDanger } from './ai/emergency.js';
 import { getAiClient, withCap } from './ai/client.js';
 import { escalationEnabled, maybeEscalate } from './ai/escalate.js';
 
@@ -174,6 +174,10 @@ app.post('/reports/check', async (req, res) => {
 app.post('/reports', async (req, res) => {
   const user = requireResident(req);
   const input = parse(CreateSchema, req.body);
+  // Words about a person in danger are never posted on the public map.
+  if (personInDanger(input.description)) {
+    throw new HttpError(422, 'This sounds like an emergency, so it was not added to the map. If anyone is in danger, call 911.');
+  }
 
   let photoUrl: string | null = null;
   if (input.photoToken) {

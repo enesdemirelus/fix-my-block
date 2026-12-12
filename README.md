@@ -8,6 +8,12 @@ Claude helps in two places:
 1. **Same-problem check.** Before a new report is saved, Claude compares its photo with nearby reports. If they look like the same problem, the app offers "Yes, add my vote" instead of creating a second report.
 2. **Emergency check.** If the photo or text looks dangerous (fire, downed wire, gas, injury, crash, people trapped), a full red screen tells the user to call 911.
 
+3. **Sent to the city (Tavily + Claude).** When a report reaches **15 up votes**, the backend searches the web with Tavily (official chicago.gov pages preferred) and Claude picks the official currently in charge of that problem type, using only names and emails that appear in the search results. The app shows a "Sent to the city" card with their name, role, department, the source page and the full email. **No email is ever sent**: there is no mail code; the message is only shown as sent (demo). Results are cached per category in `backend/data/contacts.json`. Needs `TAVILY_API_KEY` in `backend/.env`. Demo: `r_seed13` (trash, W 18th St) starts at 14 up votes; vote it up once.
+
+**Who can do what.** Residents report and vote up or down. Guests can only vote up (nothing is saved about them). City staff move reports through the steps.
+
+**Emergencies never go on the map.** If a report may be an emergency, it is not saved, even if the person taps "Not an emergency". A safety screen keeps "Call 911" one tap away and lists help lines; the report is erased. Words about a person in danger (assault, weapons, medical, self-harm…) always trigger the red screen, even if the AI is down, and the server refuses to save them.
+
 **No photo?** Under the photo options there is an underlined **Report without a photo** link. A report without a photo must have a short description instead. Claude still runs the emergency check on the words alone. The same-problem check is skipped, because it compares photos. Reports without a photo show a gray panel with the category icon and "No photo added".
 
 ```

@@ -8,6 +8,7 @@ import { api, ApiError } from '../../api';
 import { BigButton } from '../../components/BigButton';
 import { MilestoneBadge } from '../../components/MilestoneBadge';
 import { MilestoneBar } from '../../components/MilestoneBar';
+import { EscalationCard, useEscalationPolling } from '../../components/EscalationCard';
 import { BackButton, Footer } from '../../components/Screen';
 import { ErrorView, LoadingView, Notice } from '../../components/StateViews';
 import { T } from '../../components/T';
@@ -47,6 +48,7 @@ export default function ReportDetailScreen() {
   const id = Array.isArray(rawId) ? rawId[0] : rawId;
 
   const [report, setReport] = useState<PublicReport | null>(null);
+  useEscalationPolling(report, setReport);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -152,6 +154,11 @@ export default function ReportDetailScreen() {
               ) : null}
             </View>
             <MilestoneBar milestone={report.milestone} updatedAt={report.milestoneUpdatedAt} />
+          </View>
+
+          <View style={styles.group}>
+            <T variant="title3">City contact</T>
+            <EscalationCard report={report} />
           </View>
         </View>
       </ScrollView>

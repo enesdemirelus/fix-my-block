@@ -9,7 +9,6 @@ import { BigButton, type IconName } from '../../components/BigButton';
 import { T } from '../../components/T';
 import { config } from '../../config';
 import { MissingDraft } from '../../create/MissingDraft';
-import { useFinishReport } from '../../create/submit';
 import { photoStepDone, useCreateFlow } from '../../createFlow';
 import { MIN_TOUCH, colors, radius, spacing } from '../../theme';
 
@@ -52,7 +51,11 @@ function OutlineOnRed({
 
 export default function EmergencyScreen() {
   const { draft } = useCreateFlow();
-  const { run, busy, error } = useFinishReport(draft);
+  // A report flagged as a possible emergency is NEVER added to the public map,
+  // even if the person says it is not an emergency. They go to a safety screen instead.
+  const run = () => router.replace('/create/safety');
+  const busy = false;
+  const error: string | null = null;
   // Safety first: if the check flagged danger, ALWAYS show this screen, even if
   // the rest of the draft is incomplete (e.g. a report sent without a photo).
   const ready =
@@ -122,7 +125,7 @@ export default function EmergencyScreen() {
     : error
       ? 'Try sending again'
       : called
-        ? 'Continue my report'
+        ? 'Close'
         : 'Not an emergency';
 
   return (
@@ -181,7 +184,7 @@ export default function EmergencyScreen() {
             label={continueLabel}
             icon={error ? 'refresh' : called ? 'arrow-right' : 'close'}
             busy={busy}
-            hint={called || error ? undefined : 'Stops the timer and sends your report as usual'}
+            hint="Stops the timer. This report will not be added to the map."
             onPress={continueReport}
           />
         </View>

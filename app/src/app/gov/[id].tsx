@@ -7,6 +7,7 @@ import { api } from '../../api';
 import { BigButton } from '../../components/BigButton';
 import { MilestoneBadge } from '../../components/MilestoneBadge';
 import { MilestoneBar } from '../../components/MilestoneBar';
+import { EscalationCard, useEscalationPolling } from '../../components/EscalationCard';
 import { RowDivider } from '../../components/ReportRow';
 import { Screen } from '../../components/Screen';
 import { ErrorView, LoadingView, Notice } from '../../components/StateViews';
@@ -19,6 +20,7 @@ export default function GovUpdateScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useSession();
   const [report, setReport] = useState<PublicReport | null>(null);
+  useEscalationPolling(report, setReport);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState<Milestone | null>(null);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
@@ -122,6 +124,8 @@ export default function GovUpdateScreen() {
       ) : null}
 
       <MilestoneBar milestone={report.milestone} updatedAt={report.milestoneUpdatedAt} />
+
+      {report.escalation?.status === 'sent' ? <EscalationCard report={report} /> : null}
 
       <View style={styles.section}>
         <T variant="title3">Or choose a step</T>

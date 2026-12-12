@@ -23,7 +23,7 @@ const PERSON_IN_DANGER: { re: RegExp; reason: string }[] = [
   { re: /\b(help me|i('| a)?m in danger|someone help|call (the )?police|follow(ing|ed) me)\b/i, reason: 'Your note says someone needs help right now.' },
 ];
 
-function personInDanger(description: string | undefined | null): string | null {
+export function personInDanger(description: string | undefined | null): string | null {
   if (!description) return null;
   return PERSON_IN_DANGER.find((k) => k.re.test(description))?.reason ?? null;
 }

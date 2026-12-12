@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -9,7 +9,6 @@ import { BigButton } from '../../components/BigButton';
 import { T } from '../../components/T';
 import { config } from '../../config';
 import { MissingDraft } from '../../create/MissingDraft';
-import { useFinishReport } from '../../create/submit';
 import { photoStepDone, useCreateFlow } from '../../createFlow';
 import { MIN_TOUCH, colors, radius, spacing } from '../../theme';
 
@@ -30,7 +29,10 @@ export default function SimulatedCallScreen() {
 
 function PracticeCall() {
   const { draft } = useCreateFlow();
-  const { run, busy, error } = useFinishReport(draft);
+  // Never saves the report to the map: possible emergencies go to the safety screen.
+  const run = () => router.replace('/create/safety');
+  const busy = false;
+  const error: string | null = null;
   // Safety first: if the check flagged danger, ALWAYS show this screen, even if
   // the rest of the draft is incomplete (e.g. a report sent without a photo).
   const ready =

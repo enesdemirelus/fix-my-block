@@ -191,17 +191,48 @@ async function findContact(category: Category, description: string | null): Prom
   let email = pick.email?.trim() || null;
   if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !all.includes(email.toLowerCase()))) email = null;
 
+  let emailOwner: EscalationContact['emailOwner'] = email ? (pick.email_owner === 'none' ? 'department' : pick.email_owner) : null;
+  // No personal email yet: one more search just for this person's public address.
+  if (!email || emailOwner !== 'person') {
+    const personal = await findPersonalEmail(pick.name.trim(), pick.department.trim());
+    if (personal) {
+      email = personal;
+      emailOwner = 'person';
+    }
+  }
+
   const src = sources[pick.source_number - 1] ?? sources[0]!;
   return {
     name: pick.name.trim(),
     role: pick.role.trim(),
     department: pick.department.trim(),
     email,
-    emailOwner: email ? (pick.email_owner === 'none' ? 'department' : pick.email_owner) : null,
+    emailOwner,
     why: pick.why.trim(),
     sourceUrl: src.url,
     sourceTitle: src.title.replace(/^City of Chicago\s*::\s*/i, '').trim() || src.url,
   };
+}
+
+/**
+ * Look for the person's own public email in web results. Only an address that
+ * literally appears in the results AND contains their last name is accepted.
+ */
+async function findPersonalEmail(name: string, department: string): Promise<string | null> {
+  const last = (name.split(/\s+/).pop() ?? '').toLowerCase().replace(/[^a-z]/g, '');
+  if (last.length < 3) return null;
+  try {
+    const results = await tavily(`"${name}" ${department} email cityofchicago.org`);
+    for (const r of results) {
+      for (const m of r.content.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
+        const addr = m[0].replace(/\.$/, '');
+        if (addr.toLowerCase().includes(last)) return addr;
+      }
+    }
+  } catch (err) {
+    console.warn(`[escalate] email search failed: ${(err as Error)?.message ?? 'unknown'}`);
+  }
+  return null;
 }
 
 async function contactFor(category: Category, description: string | null): Promise<EscalationContact | null> {

@@ -79,6 +79,7 @@ export default function RootLayout() {
           <Stack.Screen name="create/emergency" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="create/simulated-call" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="create/done" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="create/safety" options={{ gestureEnabled: false }} />
           <Stack.Screen name="gov/index" />
           <Stack.Screen name="gov/[id]" />
         </Stack>
